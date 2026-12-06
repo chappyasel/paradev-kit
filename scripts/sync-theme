@@ -1,0 +1,7 @@
+#!/bin/zsh
+# Maintainer only: regenerate First Light in ~/Desktop/Agents/paradev-theme and copy it here.
+set -e
+DIR=${0:A:h:h}; SRC=~/Desktop/Agents/paradev-theme
+(cd $SRC && node generate.mjs >/dev/null)
+cp $SRC/first-light.paradev.json $DIR/
+print "Copied First Light from $(git -C $SRC log -1 --format=%h). Commit and push to share it."

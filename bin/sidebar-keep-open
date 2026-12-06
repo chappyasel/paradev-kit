@@ -1,0 +1,30 @@
+#!/usr/bin/python3
+"""Shows Paradev's right sidebar once in each local workspace.
+
+Paradev keeps the right sidebar's open state per workspace and new workspaces start with it
+closed, so switching between workspaces makes the window jump. launchd runs this every two
+minutes. Each workspace is opened once, so a sidebar you hide yourself stays hidden.
+Workspaces already handled: ~/.local/state/paradev-kit/sidebar-seen."""
+import json, os, subprocess, sys
+
+SUPERSET = os.path.expanduser("~/.paradev/bin/superset")
+SEEN = os.path.expanduser("~/.local/state/paradev-kit/sidebar-seen")
+os.makedirs(os.path.dirname(SEEN), exist_ok=True)
+seen = set(open(SEEN).read().split()) if os.path.exists(SEEN) else set()
+
+out = subprocess.run([SUPERSET, "ws", "list", "--local", "--json"], capture_output=True, text=True, timeout=60)
+if out.returncode:
+    sys.exit(f"ws list failed (run: ~/.paradev/bin/superset auth login): {out.stderr.strip()[:200]}")
+data = json.loads(out.stdout)
+rows = data if isinstance(data, list) else data.get("workspaces", data.get("data", []))
+opened = 0
+with open(SEEN, "a") as f:
+    for w in rows:
+        if w.get("archivedAt") or w["id"] in seen:
+            continue
+        r = subprocess.run([SUPERSET, "panes", "sidebar", "show", "--workspace", w["id"]],
+                           capture_output=True, text=True, timeout=30)
+        if r.returncode == 0:
+            f.write(w["id"] + "\n"); f.flush(); opened += 1
+if opened:
+    print(f"opened the sidebar in {opened} workspace(s)")
