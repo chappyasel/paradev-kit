@@ -5,6 +5,7 @@ Chappy's Paradev setup, packaged so you can install it with one command.
 - **First Light theme**, light and dark. Neutral grays, white or blue controls, and a tighter
   left sidebar:
   - rows about 20% shorter, folder names in bold white;
+  - less indent, with folder names lined up under the project name and status icons dimmed;
   - item counts after folder and project names, like "Quick (14)";
   - New and Search moved into the icon rail;
   - even spacing between Sessions and Projects.
